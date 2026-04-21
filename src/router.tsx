@@ -16,6 +16,7 @@ import { HelpCenter } from './pages/HelpCenter';
 import { Dashboard } from './pages/Dashboard';
 import { Reports } from './pages/Reports';
 import { AIChat } from './pages/AIChat';
+import { Settings } from './pages/Settings';
 import { Admin } from './pages/Admin';
 import { ProtectedRoute, AdminRoute, GuestRoute, ErrorScreen } from './components/guards/RouteGuards';
 
@@ -178,6 +179,16 @@ function AIChatWrapper() {
   return <AIChat onNavigate={handleNavigate} />;
 }
 
+function SettingsWrapper() {
+  const navigate = useNavigate();
+  const handleNavigate = (page: string) => {
+    const path = page === 'home' ? '/' : `/${page}`;
+    navigate(path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  return <Settings onNavigate={handleNavigate} />;
+}
+
 function AdminWrapper() {
   const navigate = useNavigate();
   const handleNavigate = (page: string) => {
@@ -246,6 +257,7 @@ const router = createBrowserRouter([
       { path: '/dashboard', element: <DashboardWrapper /> },
       { path: '/reports', element: <ReportsWrapper /> },
       { path: '/ai-chat', element: <AIChatWrapper /> },
+      { path: '/settings', element: <SettingsWrapper /> },
     ],
   },
   // Admin routes (requires admin role)

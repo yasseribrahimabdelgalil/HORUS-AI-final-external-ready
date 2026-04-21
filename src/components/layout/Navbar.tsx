@@ -59,9 +59,7 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const brandName = getBrandName(lang);
   
-  // Check if admin entry should be shown in navbar
-  const showAdminEntry = publishedConfig?.navbar?.showAdminEntry || 
-    publishedConfig?.navbar?.adminEntryPosition === 'navbar';
+  // Admin entry is always visible for authorized admin/team users
   const canAccessAdmin = isAuthenticated && isAdmin();
 
   useEffect(() => {
@@ -135,11 +133,11 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
               <Bell className="w-[18px] h-[18px]" />
             </button>
 
-            {/* Admin Entry - Visible from Admin Studio settings */}
-            {showAdminEntry && canAccessAdmin && (
+            {/* Admin Entry - Always visible for authorized admin/team users */}
+            {canAccessAdmin && (
               <button
                 onClick={() => onNavigate('admin')}
-                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition-colors"
+                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-700 text-sm font-medium hover:bg-amber-200 transition-colors"
               >
                 <Shield className="w-4 h-4" />
                 <span>{isRTL ? 'الإدارة' : 'Admin'}</span>
@@ -175,13 +173,20 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
                       <User className="w-4 h-4" />
                       <span>{isRTL ? 'لوحة التحكم' : 'Dashboard'}</span>
                     </button>
+                    <button
+                      onClick={() => { onNavigate('settings'); setUserMenuOpen(false); }}
+                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    >
+                      <Globe className="w-4 h-4" />
+                      <span>{isRTL ? 'الإعدادات' : 'Settings'}</span>
+                    </button>
                     {canAccessAdmin && (
                       <button
                         onClick={() => { onNavigate('admin'); setUserMenuOpen(false); }}
                         className="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
                       >
                         <Shield className="w-4 h-4" />
-                        <span>{isRTL ? 'استوديو الإدارة' : 'Admin Studio'}</span>
+                        <span>{isRTL ? 'استوديو الأدمن' : 'Admin Studio'}</span>
                       </button>
                     )}
                     <hr className="my-1 border-slate-100" />
