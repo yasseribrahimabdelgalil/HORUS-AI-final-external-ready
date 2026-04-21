@@ -1642,4 +1642,44 @@ export function useAdmin() {
   return context;
 }
 
+// Helper to check if email is admin/team member - can be used outside of React components
+export function isEmailInAdminTeam(email: string, config: AdminConfig): boolean {
+  if (!email) return false;
+  const normalizedEmail = email.toLowerCase().trim();
+  
+  // Check adminEmails array
+  if (config.adminEmails?.some(e => e.toLowerCase().trim() === normalizedEmail)) {
+    return true;
+  }
+  
+  // Check team members with active status
+  if (config.team?.some(member => 
+    member.email.toLowerCase().trim() === normalizedEmail && 
+    member.status === 'active'
+  )) {
+    return true;
+  }
+  
+  return false;
+}
+
+// Get team member role for an email
+export function getTeamMemberRole(email: string, config: AdminConfig): Role | null {
+  if (!email) return null;
+  const normalizedEmail = email.toLowerCase().trim();
+  
+  // Check adminEmails - these are super_admin by default
+  if (config.adminEmails?.some(e => e.toLowerCase().trim() === normalizedEmail)) {
+    return 'super_admin';
+  }
+  
+  // Check team members
+  const member = config.team?.find(m => 
+    m.email.toLowerCase().trim() === normalizedEmail && 
+    m.status === 'active'
+  );
+  
+  return member?.role || null;
+}
+
 export { defaultConfig };

@@ -10,11 +10,12 @@ import {
   Permission,
   hasPermission,
   canAccessRoute,
-  isAdmin,
+  isAdmin as isAdminRole,
   canPersistData,
   PLAN_LIMITS,
   ROLE_PERMISSIONS,
 } from '../types/auth';
+import { isEmailInAdminTeam, getTeamMemberRole, AdminConfig } from './AdminContext';
 
 // ============================================================================
 // CONTEXT TYPE
@@ -352,10 +353,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return canAccessRoute(state.user.role, route);
   }, [state.user]);
 
-  // Admin check helper
+  // Admin check helper - checks both role AND admin team list
   const checkIsAdmin = useCallback((): boolean => {
     if (!state.user) return false;
-    return isAdmin(state.user.role);
+    
+    // First check if user role is admin type
+    if (isAdminRole(state.user.role)) return true;
+    
+    // Then check if user email is in admin team (from localStorage stored config)
+    try {
+      const storedConfig = localStorage.getItem('horus_admin_published_config');
+      if (storedConfig) {
+        const config = JSON.parse(storedConfig) as AdminConfig;
+        if (isEmailInAdminTeam(state.user.email, config)) {
+          return true;
+        }
+      }
+    } catch {
+      // Ignore parsing errors
+    }
+    
+    return false;
   }, [state.user]);
 
   // Persist data check helper
