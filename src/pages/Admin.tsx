@@ -2,16 +2,16 @@ import { useState, useCallback, useEffect } from 'react';
 import { 
   Zap, ChevronLeft, ChevronRight, Eye, EyeOff, Save, Upload, RotateCcw, 
   History, Copy, Trash2, Plus, GripVertical, Settings, Palette, Type, 
-  Layout, BarChart3, FileText, MessageSquare, Navigation, 
+  BarChart3, FileText, MessageSquare, Navigation, 
   Image, Layers, Box, Sparkles, Monitor, Tablet, Smartphone,
-  ChevronDown, ChevronUp, Check, X, RefreshCw, Clock,
-  Users, Shield, CreditCard, Globe, Mail, Bell, Search,
+  ChevronDown, ChevronUp, X, RefreshCw, Clock,
+  Users, Shield, Mail, Search,
   Star, StarOff, Download, UploadCloud, AlertTriangle, Info,
   Lock, Unlock, ExternalLink, Tag, DollarSign, FileCode,
-  Megaphone, Database, Activity, Archive, Link, Hash, Briefcase,
-  Building2, User, HelpCircle, BookOpen, Scale, Folder,
-  PieChart, TrendingUp, Table, Grid3X3, ToggleLeft, ToggleRight
+  Database, Activity, Link, Scale, HelpCircle,
+  TrendingUp, Table, Grid3X3, ToggleLeft, Camera
 } from 'lucide-react';
+import { LivePreview } from '../components/admin/LivePreview';
 import { useLanguage } from '../contexts/LanguageContext';
 import { 
   useAdmin, 
@@ -21,10 +21,7 @@ import {
   TeamMember,
   Role,
   FormSubmission,
-  TrashItem,
-  PolicyPage,
-  PricingPlan,
-  BlockPreset
+  TrashItem
 } from '../contexts/AdminContext';
 
 interface AdminProps {
@@ -1907,7 +1904,7 @@ export function Admin({ onNavigate }: AdminProps) {
         />
         <SelectField
           label="Admin Entry Position"
-          labelAr="موقع زر المدير"
+          labelAr="موقع زر ا��مدير"
           value={draftConfig.navbar.adminEntryPosition || 'hidden'}
           onChange={(v) => updateDraft('navbar.adminEntryPosition', v)}
           options={[
@@ -2185,44 +2182,12 @@ export function Admin({ onNavigate }: AdminProps) {
             {renderTabContent()}
           </div>
 
-          {/* Preview Area */}
-          <div className="flex-1 p-6 overflow-auto">
-            <div 
-              className={`mx-auto bg-slate-900 rounded-xl border border-slate-800 overflow-hidden transition-all duration-300 ${
-                previewDevice === 'desktop' ? 'w-full' : 
-                previewDevice === 'tablet' ? 'max-w-2xl' : 
-                'max-w-sm'
-              }`}
-            >
-              <div className="p-4 bg-slate-800/50 border-b border-slate-700 flex items-center gap-2">
-                <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                </div>
-                <div className="flex-1 mx-4">
-                  <div className="px-3 py-1 bg-slate-700 rounded text-xs text-slate-400 text-center">
-                    {isPreviewMode ? 'Published Preview' : 'Draft Preview'}
-                  </div>
-                </div>
-              </div>
-              <div className="aspect-video bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <Zap className="w-8 h-8 text-white" />
-                  </div>
-                  <h3 className="text-lg font-bold text-white mb-1">{draftConfig.brand.name}</h3>
-                  <p className="text-sm text-slate-400">
-                    {isRTL ? 'معاينة التغييرات تظهر هنا' : 'Changes preview appears here'}
-                  </p>
-                  <div className="mt-4 flex items-center justify-center gap-2">
-                    <StatusBadge status={isPreviewMode ? 'published' : 'draft'} />
-                    <span className="text-xs text-slate-500">{previewDevice}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Live Preview Area */}
+          <LivePreview 
+            previewDevice={previewDevice}
+            setPreviewDevice={setPreviewDevice}
+            isPreviewMode={isPreviewMode}
+          />
         </div>
       </div>
 

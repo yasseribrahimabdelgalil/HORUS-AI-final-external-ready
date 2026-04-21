@@ -1,5 +1,7 @@
-import { Zap, Twitter, Linkedin, Youtube, Mail, Phone, MapPin } from 'lucide-react';
+import { Zap, Twitter, Linkedin, Youtube, Mail, Phone, MapPin, Shield } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useAuth } from '../../contexts/AuthContext';
+import { useAdmin } from '../../contexts/AdminContext';
 import { getBrandName } from '../../config/platform';
 
 interface FooterProps {
@@ -8,8 +10,15 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   const { t, isRTL } = useLanguage();
+  const { isAuthenticated, isAdmin } = useAuth();
+  const { publishedConfig } = useAdmin();
   const year = new Date().getFullYear();
   const brandName = getBrandName(isRTL ? 'ar' : 'en');
+  
+  // Check if admin entry should be shown in footer
+  const showAdminEntry = publishedConfig?.footer?.showAdminEntry || 
+    publishedConfig?.navbar?.adminEntryPosition === 'footer';
+  const canAccessAdmin = isAuthenticated && isAdmin();
 
   const platformLinks = [
     { label: t('nav.home'), page: 'home' },
@@ -120,6 +129,16 @@ export function Footer({ onNavigate }: FooterProps) {
           <div className="flex items-center gap-4">
             <button className="text-xs text-slate-500 hover:text-blue-400 transition-colors">{t('footer.privacy')}</button>
             <button className="text-xs text-slate-500 hover:text-blue-400 transition-colors">{t('footer.terms')}</button>
+            {/* Admin Entry - Visible from Admin Studio settings */}
+            {showAdminEntry && canAccessAdmin && (
+              <button 
+                onClick={() => onNavigate('admin')}
+                className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-blue-400 transition-colors"
+              >
+                <Shield className="w-3 h-3" />
+                <span>{isRTL ? 'الإدارة' : 'Admin'}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
